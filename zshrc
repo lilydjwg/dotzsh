@@ -444,7 +444,7 @@ if (( $+commands[npm] )); then
 fi
 
 cargo-build () {
-  cargo fetch --target x86_64-unknown-linux-gnu
+  cargo fetch --target host-tuple
   bwrap --unshare-all --die-with-parent \
     --ro-bind /usr /usr --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
     --ro-bind /sys /sys \
