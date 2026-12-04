@@ -835,7 +835,7 @@ export SYSTEMD_LESS="-FRXMK"
 
 # 其它 {{{1
 
-if (( $+commands[zoxide] )) && [[ ! -f ~/.local/share/zoxide/db.zo || $(zstat +uid ~/.local/share/zoxide/db.zo) == $UID ]]; then
+if (( $+commands[zoxide] )) && [[ ! -f ~/.local/share/zoxide/db.txt || $(zstat +uid ~/.local/share/zoxide/db.txt) == $UID ]]; then
   eval "$(zoxide init zsh)"
   function z () {
     \builtin local result
