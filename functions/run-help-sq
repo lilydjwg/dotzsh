@@ -1,0 +1,7 @@
+
+if [ $# -eq 0 ]; then
+    man sq
+else
+    man sq-$1
+fi
+
