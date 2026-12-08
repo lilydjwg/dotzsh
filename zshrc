@@ -861,6 +861,7 @@ _plugin=${_zdir}/.zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.
 if [[ -f $_plugin ]]; then
   . $_plugin
   FAST_HIGHLIGHT[use_async]=1
+  unset 'FAST_HIGHLIGHT[chroma-make]'
 fi
 _plugin=${_zdir}/.zsh/plugins/sk-tools.zsh
 if [[ -f $_plugin ]]; then
