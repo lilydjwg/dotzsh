@@ -7,11 +7,16 @@
 # the above line ...
 
 __cursor_pos () {
-  local pos tty
+  local pos tty oldterm
   setopt localoptions no_bash_rematch no_ksh_arrays
+
   exec {tty}<>/dev/tty
+  oldterm=$(stty -g <&$tty)
+  stty raw -echo </dev/tty
   echo -ne '\e[6n' >&$tty; read -rsdR pos <&$tty
+  stty "$oldterm" <&$tty
   exec {tty}>&-
+
   [[ $pos =~ '([0-9]+);([0-9]+)$' ]]
   print $match[1] $match[2]
 }
