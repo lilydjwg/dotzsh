@@ -25,6 +25,7 @@ setopt extended_glob warn_create_global typeset_silent
 
 local __first_call="$1" __wrd="$2" __start_pos="$3" __end_pos="$4"
 local __style check_port=0 host_start_offset host_style user_style possible_host
+local __quote __inner __saved_theme __switched_theme=0
 local -a match mbegin mend completions_users completions_host
 
 # First call, i.e. command starts, i.e. "grep" token etc.
@@ -47,7 +48,29 @@ local -a match mbegin mend completions_users completions_host
 
     (( FAST_HIGHLIGHT[chroma-ssh-counter-all] += 1 ))
 
-    if [[ "$__wrd" = -* ]]; then
+    if (( FAST_HIGHLIGHT[chroma-ssh-counter] >= 1 )); then
+        if [[ "$__arg" = [\'\"]* ]]; then
+            __quote=${__arg[1]}
+            __inner=${__arg#"$__quote"}
+            __inner=${__inner%"$__quote"}
+            (( __start=__start_pos-${#PREBUFFER}, __end=__end_pos-${#PREBUFFER}, __start >= 0 )) && \
+                reply+=("$__start $__end ${FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}recursive-base]}")
+            if [[ -n $__inner ]]; then
+                if [[ -n ${FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}secondary]} ]]; then
+                    __switched_theme=1
+                    __saved_theme=$FAST_THEME_NAME
+                    FAST_THEME_NAME=${${${FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}secondary]}:t:r}#(XDG|LOCAL|HOME|OPT):}
+                    (( ${+FAST_HIGHLIGHT_STYLES[${FAST_THEME_NAME}default]} )) || source $FAST_WORK_DIR/secondary_theme.zsh
+                fi
+                (( __start_pos-${#PREBUFFER} >= 0 )) && \
+                    -fast-highlight-process "$PREBUFFER" "$__inner" $(( __start_pos + 1 ))
+                (( __switched_theme )) && FAST_THEME_NAME=$__saved_theme
+            fi
+            (( next_word = 2 ))
+        else
+            return 1
+        fi
+    elif [[ "$__wrd" = -* ]]; then
         # Detected option, add style for it.
         [[ "$__wrd" = --* ]] && __style=${FAST_THEME_NAME}double-hyphen-option || \
                                 __style=${FAST_THEME_NAME}single-hyphen-option
@@ -133,7 +156,7 @@ local -a match mbegin mend completions_users completions_host
                     __style=${FAST_THEME_NAME}incorrect-subtle
                 fi
 
-                (( next_word = 1 ))
+                (( next_word = 1 | 8192 ))
 
             fi
         fi
